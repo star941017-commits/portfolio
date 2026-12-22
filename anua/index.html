@@ -44,6 +44,11 @@ body{overflow-x:hidden}
 #nvbar:focus-within{opacity:1}
 @media (max-width:1372px){#nvbar{right:6px}}
 #nvbar .full{width:228px}#nvbar button.m{white-space:nowrap}#nvbar button.m em{flex:none}
+#nvbar{transition:opacity .25s}
+#nvbar:hover .full{display:none}
+#nvbar.hold .full,#nvbar.open .full{display:flex}
+#nvbar.idle,#nvbar.idle:hover{opacity:.28!important}
+#nvbar.idle .full,#nvbar.idle:hover .full{display:none!important}
 </style></head><body><div id="fitwrap"><div class="deck"><div class="pg" id="pg-1"><iframe src="p/01.html" title="포트폴리오 1쪽" width="1280" height="720" scrolling="no"></iframe></div><div class="pg" id="pg-2"><iframe src="p/02.html" title="포트폴리오 2쪽" width="1280" height="720" scrolling="no"></iframe></div><div class="pg" id="pg-3"><iframe src="p/03.html" title="포트폴리오 3쪽" width="1280" height="720" scrolling="no"></iframe></div><div class="pg" id="pg-4"><iframe src="p/04.html" title="포트폴리오 4쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-5"><iframe src="p/05.html" title="포트폴리오 5쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-6"><iframe src="p/06.html" title="포트폴리오 6쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-7"><iframe src="p/07.html" title="포트폴리오 7쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-8"><iframe src="p/08.html" title="포트폴리오 8쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-9"><iframe src="p/09.html" title="포트폴리오 9쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-10"><iframe src="p/10.html" title="포트폴리오 10쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-11"><iframe src="p/11.html" title="포트폴리오 11쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-12"><iframe src="p/12.html" title="포트폴리오 12쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-13"><iframe src="p/13.html" title="포트폴리오 13쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-14"><iframe src="p/14.html" title="포트폴리오 14쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-15"><iframe src="p/15.html" title="포트폴리오 15쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div><div class="pg" id="pg-16"><iframe src="p/16.html" title="포트폴리오 16쪽" width="1280" height="720" scrolling="no" loading="lazy"></iframe></div></div></div>
 <nav id="nvbar" aria-label="포트폴리오 페이지 탐색">
 <div class="mini"><button id="nv-top" title="처음으로" aria-label="처음 페이지로">⌂</button><button class="menu" id="nv-menu" title="바로가기 목록" aria-label="바로가기 메뉴" aria-expanded="false" aria-controls="nv-panel">≡</button><button id="nv-prev" title="이전 (←)" aria-label="이전 페이지">‹</button><span class="pos" id="nv-pos" aria-live="polite">1</span><button id="nv-next" title="다음 (→)" aria-label="다음 페이지">›</button><button id="nv-back" title="이동 전 위치로" aria-label="이동 전 위치로 돌아가기" disabled>↩</button></div>
@@ -70,9 +75,13 @@ function key(k){if(k==='ArrowRight'||k==='PageDown')document.getElementById('nv-
 document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('button,a,input,textarea,select'))return;if(['ArrowRight','ArrowLeft','PageDown','PageUp','Home','Escape'].indexOf(e.key)>=0){if(e.key!=='Escape')e.preventDefault();key(e.key);}});
 addEventListener('message',function(e){var d=e.data||{};if(typeof d.anuaGo==='string'&&/^pg-\d+$/.test(d.anuaGo))go(d.anuaGo);else if(typeof d.anuaKey==='string')key(d.anuaKey);});
 var pos=document.getElementById('nv-pos');function upd(){pos.textContent=cur()+1;pos.title=(cur()+1)+' / '+pages.length;}addEventListener('scroll',upd,{passive:true});upd();
-var idleT,holdT,touch=matchMedia('(hover: none)').matches;
-if(!touch)nv.addEventListener('mouseenter',function(){clearTimeout(holdT);nv.classList.add('hold');});
-nv.addEventListener('mouseleave',function(){clearTimeout(holdT);holdT=setTimeout(function(){nv.classList.remove('hold');},300);});
-nv.addEventListener('click',function(){clearTimeout(idleT);idleT=setTimeout(function(){nv.classList.add('idle');nv.classList.remove('hold');},1000);});
-document.addEventListener('mousemove',function(){nv.classList.remove('idle');clearTimeout(idleT);},{passive:true});
+var idleT,holdT,touch=matchMedia('(hover: none)').matches,full=document.getElementById('nv-panel');
+function showList(){clearTimeout(holdT);clearTimeout(idleT);nv.classList.remove('idle');nv.classList.add('hold');}
+function hideList(d){clearTimeout(holdT);holdT=setTimeout(function(){nv.classList.remove('hold');},d);}
+function arm(){clearTimeout(idleT);idleT=setTimeout(function(){if(nv.classList.contains('open')||nv.classList.contains('hold'))return;nv.classList.add('idle');},1400);}
+if(!touch){mb.addEventListener('mouseenter',showList);full.addEventListener('mouseenter',showList);
+ mb.addEventListener('mouseleave',function(){hideList(350);});full.addEventListener('mouseleave',function(){hideList(300);});}
+nv.addEventListener('mouseleave',function(){hideList(300);clearTimeout(idleT);nv.classList.remove('idle');});
+nv.addEventListener('click',function(e){if(e.target.closest('#nv-menu'))return;nv.classList.remove('hold');arm();});
+document.addEventListener('mousemove',function(e){nv.classList.remove('idle');if(e.target.closest&&e.target.closest('#nvbar'))arm();else clearTimeout(idleT);},{passive:true});
 })();</script></body></html>
